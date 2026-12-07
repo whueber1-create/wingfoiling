@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wingfoiling – Herausforderung</title>
+<meta name="description" content="Ein Freund fordert dich in der Wingfoiling-Tages-Challenge heraus.">
+<style>
+/* Herausforderungs-Seite: wird geteilt, öffnet das Spiel (wingfoiling://challenge) oder führt in den Play Store */
+:root{--ink:#1C2340;--navy:#22305C;--gold:#D9B76E;--foam:#F3FAFA;--lake:#2A7F95}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--foam);
+  background:linear-gradient(180deg,#8FC9E6 0%,#5BA6C9 38%,var(--lake) 62%,#1E5D70 100%)}
+.card{width:min(92vw,420px);padding:28px 24px 24px;border-radius:24px;background:rgba(28,35,64,.88);box-shadow:0 18px 40px rgba(8,14,32,.45);text-align:center}
+.logo{font-weight:800;font-size:30px;letter-spacing:.5px;margin:0}
+.logo:after{content:"";display:block;width:90px;height:4px;margin:8px auto 0;border-radius:4px;background:var(--gold)}
+.who{margin:22px 0 4px;font-weight:700}
+.pts{font-size:52px;font-weight:800;color:var(--gold);line-height:1.1}
+.sub{margin:4px 0 22px;opacity:.85;font-size:15px}
+a.btn{display:block;margin:10px 0 0;padding:15px 18px;border-radius:16px;font-weight:800;font-size:17px;text-decoration:none}
+.go{background:linear-gradient(180deg,#E9CD8C,var(--gold));color:var(--ink);box-shadow:0 4px 0 #A98B47}
+.get{background:rgba(243,250,250,.12);color:var(--foam);border:2px solid rgba(243,250,250,.3)}
+.note{margin:16px 0 0;font-size:13px;opacity:.7}
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="logo">Wingfoiling</p>
+  <p class="who" id="who">Ein Freund fordert dich heraus!</p>
+  <div class="pts" id="pts">–</div>
+  <p class="sub" id="sub">Punkte in der Tages-Challenge</p>
+  <a class="btn go" id="go" href="#">Herausforderung annehmen</a>
+  <a class="btn get" id="get" href="https://play.google.com/store/apps/details?id=at.tyrolgames.wingfoiling">Spiel kostenlos holen</a>
+  <p class="note" id="note">Heute fahren alle auf demselben See mit denselben Aufgaben.</p>
+</main>
+<script>
+{
+  const q=new URLSearchParams(location.search),d=q.get('d')||'',p=Math.round(+q.get('p')||0),n=(q.get('n')||'').slice(0,20);
+  const en=!/^de\b/i.test(navigator.language||'');
+  const T=en?{who:w=>w+' challenges you!',friend:'A friend',sub:'points in the daily challenge',go:'Accept the challenge',get:'Get the game for free',note:'Today everyone rides the same lake with the same missions.',old:'This challenge was for another day – today’s course is new.'}
+           :{who:w=>w+' fordert dich heraus!',friend:'Ein Freund',sub:'Punkte in der Tages-Challenge',go:'Herausforderung annehmen',get:'Spiel kostenlos holen',note:'Heute fahren alle auf demselben See mit denselben Aufgaben.',old:'Diese Herausforderung war für einen anderen Tag – heute gibt es einen neuen Kurs.'};
+  const $=id=>document.getElementById(id);
+  $('who').textContent=T.who(n||T.friend);$('pts').textContent=p>0?p.toLocaleString(en?'en':'de-AT'):'–';
+  $('sub').textContent=T.sub;$('go').textContent=T.go;$('get').textContent=T.get;
+  const t=new Date(),today=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  $('note').textContent=d&&d!==today?T.old:T.note;
+  const play='https://play.google.com/store/apps/details?id=at.tyrolgames.wingfoiling';
+  const qs='d='+encodeURIComponent(d)+'&p='+p+(n?'&n='+encodeURIComponent(n):'')+(q.get('s')==='bay'?'&s=bay':'');
+  /* Android: Intent-Link öffnet das Spiel, ist es nicht installiert, geht es in den Play Store */
+  if(/android/i.test(navigator.userAgent))$('go').href='intent://challenge?'+qs+'#Intent;scheme=wingfoiling;package=at.tyrolgames.wingfoiling;S.browser_fallback_url='+encodeURIComponent(play)+';end';
+  else $('go').href=play;
+}
+</script>
+</body>
+</html>
